@@ -79,6 +79,18 @@ async function getSession(
     // Overwrite `executionProviders` if not specified
     session_options.executionProviders ??= executionProviders;
 
+    if (selectedDevice === 'webgpu' && (selectedDtype === DATA_TYPES.q1 || selectedDtype === DATA_TYPES.q1f16)) {
+        const extra = /** @type {Record<string, unknown>} */ (session_options.extra ?? {});
+        const session_extra = /** @type {Record<string, unknown>} */ (
+            typeof extra.session === 'object' && extra.session !== null ? extra.session : {}
+        );
+        session_options.extra = { ...extra };
+        session_options.extra.session = {
+            ...session_extra,
+            enable_q1_matmulnbits_fusion: '1',
+        };
+    }
+
     // Overwrite `freeDimensionOverrides` if specified in config and not set in session options
     const free_dimension_overrides = custom_config.free_dimension_overrides;
     if (free_dimension_overrides) {
